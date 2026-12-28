@@ -63,6 +63,8 @@ final class NeonRecords {
 
     private static List<Record> cache;
     private static long cacheAt;
+    private static boolean cacheIsStandIn;
+    private static final long RETRY_MS = 15 * 60 * 1000;
 
     /** The most recent Sunday 12:00 AM, local time (today's, when today is Sunday). */
     static long lastSundayMidnight() {
@@ -83,9 +85,12 @@ final class NeonRecords {
     static synchronized List<Record> all(Context ctx) {
         // The collection is read again once a week, after midnight on Sunday (or the first time it's needed after
         // that, if the TV was off); records added in between show up then.
-        if (cache != null && cacheAt >= lastSundayMidnight()) return cache;
+        if (cache != null && cacheAt >= lastSundayMidnight()
+                && !(cacheIsStandIn && System.currentTimeMillis() - cacheAt > RETRY_MS)) return cache;
         cacheAt = System.currentTimeMillis();
         List<Record> out = usingDiscogs() ? discogs(ctx) : Collections.emptyList();
+        // Discogs did not answer: the built-in crate stands in, and Discogs is asked again after a while.
+        cacheIsStandIn = usingDiscogs() && out.isEmpty();
         if (out.isEmpty()) {
             out = new ArrayList<>();
             for (String[] r : CRATE) out.add(new Record(r[0], r[1], r[2], false));

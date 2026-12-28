@@ -80,7 +80,7 @@ Every line is optional. A feature without its setting shows a short note saying 
 | Setting | Turns on |
 | --- | --- |
 | `HOME_LATITUDE`, `HOME_LONGITUDE` | Weather on the date line, and sunrise and sunset for the sky glows |
-| `DISCOGS_USERNAME` (+ optional `DISCOGS_TOKEN`) | Tonight and Jazz mode pick from your own records (otherwise a built-in crate of classics) |
+| `DISCOGS_USERNAME` and `DISCOGS_TOKEN` | Tonight and Jazz mode pick from your own records (otherwise a built-in crate of classics). Discogs answers 401 without a token (seen 2026-12-28) |
 | `SCORES_TEAMS` | The Scores chip on Home and the big panel in More's Sports section: the next or live game, where to watch it, the last box score and the division. With several teams, the first one in season leads |
 | `SCORES_PLAYERS` | A panel per tennis player in Sports (e.g. Djokovic, Alcaraz): the next match and where to watch it, else the next big tournament and their last result. A live match takes the big panel and the Scores chip |
 | `TMDB_API_KEY` (+ optional `PICKS_SERVICES`) | Picks for you, from the services you list (otherwise the ones installed) |

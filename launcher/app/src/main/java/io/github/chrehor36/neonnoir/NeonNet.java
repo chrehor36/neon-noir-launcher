@@ -76,6 +76,7 @@ final class NeonNet {
             write(f, body);
             return new String(body, StandardCharsets.UTF_8);
         } catch (IOException e) {
+            failed(url, e);
             return f.exists() ? read(f) : null;
         }
     }
@@ -95,6 +96,7 @@ final class NeonNet {
             write(f, body);
             return new String(body, StandardCharsets.UTF_8);
         } catch (IOException e) {
+            failed(url, e);
             return f.exists() ? read(f) : null;
         }
     }
@@ -125,6 +127,14 @@ final class NeonNet {
         o.inSampleSize = sample;
         trim(ctx);
         return BitmapFactory.decodeFile(f.getPath(), o);
+    }
+
+    /** Says in the log which site failed and how. Only the host: the rest of an address can hold a user name or key. */
+    private static void failed(String url, IOException e) {
+        String host = android.net.Uri.parse(url).getHost();
+        String how = e.getMessage() != null && e.getMessage().startsWith("HTTP ") ? e.getMessage()
+                : e.getClass().getSimpleName();
+        android.util.Log.w("NeonNet", host + ": " + how);
     }
 
     static byte[] fetch(String url, Map<String, String> headers) throws IOException {
