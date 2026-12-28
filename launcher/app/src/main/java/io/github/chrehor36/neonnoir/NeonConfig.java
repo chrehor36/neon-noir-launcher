@@ -77,24 +77,9 @@ final class NeonConfig {
         return Collections.unmodifiableList(out);
     }
 
-    /** "football/nfl/nfc" entries: a league's conference or group, for the "around the league" row. */
-    static List<String> groups() {
-        return entries(BuildConfig.SCORES_GROUPS, "[a-z-]+/[a-z0-9.-]+/[a-z0-9-]+");
-    }
-
     /** "tennis/atp/Djokovic" entries: a player followed by (part of) their name. */
     static List<String> players() {
         return entries(BuildConfig.SCORES_PLAYERS, "[a-z-]+/[a-z0-9.-]+/[^,/]+");
-    }
-
-    /** SCORES_RACING: racing series on ESPN, e.g. "f1" (also accepted as "racing/f1"). */
-    static List<String> racing() {
-        List<String> out = new ArrayList<>();
-        for (String t : BuildConfig.SCORES_RACING.split(",")) {
-            String s = t.trim().toLowerCase(java.util.Locale.ROOT).replaceFirst("^racing/", "");
-            if (s.matches("[a-z0-9-]+")) out.add(s);
-        }
-        return Collections.unmodifiableList(out);
     }
 
     private static List<String> entries(String raw, String shape) {

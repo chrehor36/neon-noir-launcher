@@ -447,12 +447,6 @@ final class NeonHome extends FrameLayout {
             for (NeonScores.Game g : NeonScores.playerMatches(app)) {
                 if (g.live()) return new Object[]{NeonScores.chipLine(g), true};
             }
-            // A live race (or sprint) does too; practice and qualifying don't.
-            for (NeonScores.Game g : NeonScores.races(app)) {
-                if (g.live() && (g.session.equals("Race") || g.session.equals("Sprint"))) {
-                    return new Object[]{NeonScores.chipLine(g), true};
-                }
-            }
             return new Object[]{NeonScores.chipLine(team), false};
         }, r -> {
             if (r == null) return;

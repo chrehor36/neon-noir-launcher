@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * More (the link under the dock, or the Scores chip): Picks for you, 7 posters of popular titles on your services
  * (three pages, turned with the arrow),
- * and Scores, a card per conference, tennis tournament and race (NFC, SEC, Paris Masters, São Paulo GP).
+ * and Sports, one big panel for your team's next game (and where to watch it) with your players beside it.
  * Below them, scrolled to with Down: Live, what's on the first channels, a Full guide card, and the Antenna, HDMI
  * and live-app buttons. Together with the full guide this replaces Google TV's Live tab.
  */
@@ -92,7 +92,7 @@ final class NeonMoreView extends FrameLayout {
         picksRow.setClipChildren(false);
         col.addView(picksRow, matchWidth(14));
 
-        scoresHeader = header("Scores");
+        scoresHeader = header("Sports");
         col.addView(scoresHeader, topMargin(18));
         scoresRow = ui.row();
         scoresRow.setGravity(Gravity.TOP);
@@ -117,8 +117,7 @@ final class NeonMoreView extends FrameLayout {
     }
 
     private static boolean scoresConfigured() {
-        return !NeonConfig.teams().isEmpty() || !NeonConfig.groups().isEmpty() || !NeonConfig.players().isEmpty()
-                || !NeonConfig.racing().isEmpty();
+        return !NeonConfig.teams().isEmpty() || !NeonConfig.players().isEmpty();
     }
 
     /** Shown: load (cached answers make this quick) and put the focus on the first poster. */
@@ -208,8 +207,8 @@ final class NeonMoreView extends FrameLayout {
         NeonNet.load(() -> NeonPicks.load(app, PICKS * PAGES), picks -> {
             if (gen == loadGeneration) showPicks(picks);
         });
-        NeonNet.load(() -> NeonScores.cards(app, NeonScores.load(app)), cards -> {
-            if (gen == loadGeneration) showCards(cards);
+        NeonNet.load(() -> NeonSports.load(app), board -> {
+            if (gen == loadGeneration) showSports(board);
         });
         watchScroll.setVisibility(NeonWatch.fill(activity, ui, watchRow) > 0 ? VISIBLE : GONE);
         NeonNet.load(() -> NeonLive.channels(app), channels -> {
@@ -343,21 +342,28 @@ final class NeonMoreView extends FrameLayout {
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, ui.m(90)));
     }
 
-    // ---- Scores --------------------------------------------------------------------------------------------
+    // ---- Sports --------------------------------------------------------------------------------------------
 
-    /** Up to four cards side by side (NFC, SEC, Paris Masters, São Paulo GP); fewer cards get wider. */
-    private void showCards(List<NeonScores.Card> cards) {
+    /** The big panel, and up to two small ones stacked beside it. */
+    private void showSports(NeonSports.Board b) {
         if (!scoresConfigured()) {
             showScoresNote(null);
             return;
         }
-        if (cards == null || cards.isEmpty()) {
+        if (b == null || b.main == null) {
             showScoresNote("Nothing on right now.");
             return;
         }
         scoresRow.removeAllViews();
-        int n = Math.min(4, cards.size());
-        for (int i = 0; i < n; i++) scoresRow.addView(card(cards.get(i)), weighted(1f, i > 0));
+        scoresRow.addView(mainPanel(b.main), weighted(1.7f, false));
+        if (b.side.isEmpty()) return;
+        LinearLayout side = ui.column();
+        for (int i = 0; i < b.side.size(); i++) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+            if (i > 0) lp.topMargin = ui.m(18);
+            side.addView(sidePanel(b.side.get(i)), lp);
+        }
+        scoresRow.addView(side, weighted(1f, true));
     }
 
     private void showScoresNote(String text) {
@@ -375,93 +381,122 @@ final class NeonMoreView extends FrameLayout {
         return panel;
     }
 
-    /** The title, then each game, with a faint rule between them. */
-    private LinearLayout card(NeonScores.Card c) {
-        LinearLayout panel = ui.column();
-        panel.setPadding(ui.m(20), ui.m(16), ui.m(20), ui.m(16));
-        panel.setBackground(ui.glass(12));
-        panel.addView(ui.caps(c.title, 17, p.text, true, 0.16f));
-        for (int i = 0; i < c.games.size(); i++) {
-            if (i > 0) {
-                View rule = new View(getContext());
-                rule.setBackgroundColor(NeonUi.withAlpha(p.label, 45));
-                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, ui.hair());
-                rlp.topMargin = ui.m(12);
-                panel.addView(rule, rlp);
-            }
-            panel.addView(entry(c.games.get(i)), matchWidth(12));
-        }
-        return panel;
+    /** What to look at first: gold in dark mode, the red in light mode. */
+    private int accent() {
+        return p.light ? p.tileSelected : p.gold;
     }
 
-    /** "SUN · 8:20 PM" (a red dot when live), then the two sides; an upcoming race is just its line. */
-    private LinearLayout entry(NeonScores.Game g) {
-        LinearLayout e = ui.column();
-        LinearLayout top = ui.row();
-        if (g.live()) {
+    private TextView line(String s, float size, int color, boolean strong) {
+        TextView t = ui.text(size, color, strong ? ui.bold : ui.regular);
+        t.setText(s);
+        return t;
+    }
+
+    /** "CHICAGO BEARS" and, at the right, "12-3 · 1st in NFC North". */
+    private LinearLayout titleRow(String title, TextView badge) {
+        LinearLayout r = ui.row();
+        r.addView(ui.caps(title, 18, p.text, true, 0.14f), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        r.addView(badge, ui.wrap(12));
+        return r;
+    }
+
+    /** When it is, with a red dot while it's live. */
+    private LinearLayout whenRow(NeonSports.Spot s, String text, float size) {
+        LinearLayout r = ui.row();
+        if (s.live) {
             View dot = new View(getContext());
             GradientDrawable d = new GradientDrawable();
             d.setShape(GradientDrawable.OVAL);
             d.setColor(p.liveDot);
             dot.setBackground(d);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.m(7), ui.m(7));
-            lp.rightMargin = ui.m(7);
-            top.addView(dot, lp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.m(10), ui.m(10));
+            lp.rightMargin = ui.m(9);
+            r.addView(dot, lp);
         }
-        top.addView(ui.caps(status(g), 12, g.live() ? p.gold : p.label, g.live(), 0.12f));
-        e.addView(top);
-        if (g.racing && !g.live() && !g.done()) return e;
-        boolean scored = g.live() || g.done();
-        boolean prefix = g.racing || g.away.rank > 0 || g.home.rank > 0;
-        e.addView(sideLine(g, g.away, scored, prefix, false), matchWidth(7));
-        e.addView(sideLine(g, g.home, scored, prefix, !scored && !g.tennis && !g.racing), matchWidth(4));
-        return e;
-    }
-
-    /** "Live · Q3 4:12", "Round 2 · Final", "Mon · Final", "Qualifying · Sat · 3:00 PM", "Sun · 8:20 PM". */
-    private static String status(NeonScores.Game g) {
-        String tag = g.tag;
-        if (g.live()) {
-            if (g.tennis) return (tag.isEmpty() ? "" : tag + " · ") + "Live";
-            return (tag.isEmpty() ? "Live" : tag) + (g.detail.isEmpty() ? "" : " · " + g.detail);
-        }
-        if (g.done()) {
-            return (tag.isEmpty() ? NeonScores.when(g.startMs).replaceFirst(" · .*", "").replace("Tonight", "Today") : tag) + " · Final";
-        }
-        String when = NeonScores.when(g.startMs);
-        if (g.racing || g.tennis) {
-            // "Practice 1 · Tomorrow · 10:30 AM" doesn't fit a card: the weekday instead.
-            when = when.replace("Tomorrow", java.time.Instant.ofEpochMilli(g.startMs).atZone(java.time.ZoneId.systemDefault())
-                    .format(java.time.format.DateTimeFormatter.ofPattern("EEE", java.util.Locale.US)));
-        }
-        return (tag.isEmpty() ? "" : tag + " · ") + when;
-    }
-
-    /**
-     * One side: "#7 Texas" (a poll or tour ranking, or a driver's place) and the score, or the record before the
-     * game. The winner is bold; the loser dims.
-     */
-    private LinearLayout sideLine(NeonScores.Game g, NeonScores.Side s, boolean scored, boolean prefix, boolean at) {
-        LinearLayout r = ui.row();
-        boolean decided = g.done() && (g.away.winner || g.home.winner);
-        boolean lost = decided && !s.winner;
-        int color = lost ? p.label : p.text;
-        if (prefix) {
-            String mark = g.racing ? s.score.replace("P", "") : s.rank > 0 ? "#" + s.rank : "";
-            TextView rk = ui.text(14, p.label, ui.regular);
-            rk.setText(mark);
-            r.addView(rk, new LinearLayout.LayoutParams(ui.m(g.tennis ? 44 : 34), LinearLayout.LayoutParams.WRAP_CONTENT));
-        }
-        TextView name = ui.text(17, color, decided && s.winner ? ui.bold : ui.regular);
-        name.setText((at ? "at " : "") + s.name);
-        r.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        String right = g.racing ? "" : scored ? s.score : s.record;
-        TextView sc = ui.text(17, scored ? color : p.label, scored && !lost ? ui.bold : ui.regular);
-        sc.setText(right);
-        LinearLayout.LayoutParams slp = NeonUi.wrap();
-        slp.leftMargin = ui.m(10);
-        r.addView(sc, slp);
+        r.addView(line(text, size, accent(), true));
         return r;
+    }
+
+    /** The next (or live) game and where to watch it, over the last box score and the standings. */
+    private LinearLayout mainPanel(NeonSports.Spot s) {
+        LinearLayout panel = panel();
+        panel.addView(titleRow(s.title, line(s.badge, 17, p.textSecondary, false)));
+
+        LinearLayout game = ui.row();
+        LinearLayout what = ui.column();
+        // "Bears 21 – 19 Buccaneers" has to fit beside "Watch on YouTube TV".
+        int length = s.headline.length();
+        what.addView(line(s.headline, length > 28 ? 30 : length > 21 ? 36 : 44, p.text, false));
+        what.addView(whenRow(s, s.when, 25), matchWidth(9));
+        game.addView(what, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        if (s.where != null) {
+            LinearLayout where = ui.column();
+            where.addView(line("Watch on", 15, p.label, false));
+            where.addView(line(s.where.service, 26, p.text, true), topMargin(5));
+            String note = s.where.ready ? s.where.network : "Not on this TV";
+            if (!note.isEmpty()) where.addView(line(note, 17, p.textSecondary, false), topMargin(5));
+            game.addView(where, ui.wrap(24));
+        }
+        panel.addView(game, matchWidth(16));
+
+        if (s.box.isEmpty() && s.list.isEmpty()) return panel;
+        View rule = new View(getContext());
+        rule.setBackgroundColor(NeonUi.withAlpha(p.label, 64));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, ui.hair());
+        rlp.topMargin = ui.m(18);
+        panel.addView(rule, rlp);
+
+        LinearLayout lower = ui.row();
+        lower.setGravity(Gravity.TOP);
+        LinearLayout box = ui.column();
+        box.addView(line(s.boxTitle, 15, p.label, false));
+        int cells = 0;
+        for (NeonSports.Row r : s.box) cells = Math.max(cells, r.cells.size());
+        for (NeonSports.Row r : s.box) box.addView(tableRow(r, cells), matchWidth(7));
+        if (!s.boxNote.isEmpty()) box.addView(line(s.boxNote, 15, p.textSecondary, false), matchWidth(9));
+        lower.addView(box, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+        if (!s.list.isEmpty()) {
+            LinearLayout list = ui.column();
+            list.addView(line(s.listTitle, 15, p.label, false));
+            for (NeonSports.Row r : s.list) list.addView(tableRow(r, 0), matchWidth(6));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.leftMargin = ui.m(40);
+            lower.addView(list, lp);
+        }
+        panel.addView(lower, matchWidth(16));
+        return panel;
+    }
+
+    /** "Packers  0 10 0 9  19": the winner (or your team in the standings) bold, the loser dim. */
+    private LinearLayout tableRow(NeonSports.Row r, int cells) {
+        LinearLayout l = ui.row();
+        int color = r.dim ? p.label : p.text;
+        l.addView(line(r.name, 18, color, r.strong), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        for (int i = 0; i < cells; i++) {
+            TextView c = line(i < r.cells.size() ? r.cells.get(i) : "", 18, color, false);
+            c.setGravity(Gravity.END);
+            l.addView(c, new LinearLayout.LayoutParams(ui.m(32), LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
+        if (!r.value.isEmpty()) {
+            TextView v = line(r.value, 18, cells > 0 || r.strong ? color : p.label, r.strong);
+            v.setGravity(Gravity.END);
+            v.setMinWidth(ui.m(44));
+            l.addView(v, ui.wrap(4));
+        }
+        return l;
+    }
+
+    /** A game: when, who, and where to watch. Between games: the next big tournament and the last result. */
+    private LinearLayout sidePanel(NeonSports.Spot s) {
+        LinearLayout panel = panel();
+        panel.addView(titleRow(s.title, line(s.smallBadge, 24, p.text, false)));
+        String when = s.game || s.headline.isEmpty() ? s.when : s.headline + (s.when.isEmpty() ? "" : " · " + s.when);
+        if (!when.isEmpty()) panel.addView(whenRow(s, when, 20), matchWidth(10));
+        String middle = s.game ? s.headline : s.result;
+        String note = !s.game ? s.resultNote : s.where == null ? "" : "Watch on " + s.where.line();
+        if (!middle.isEmpty()) panel.addView(line(middle, 18, p.text, false), matchWidth(10));
+        if (!note.isEmpty()) panel.addView(line(note, 15, s.game ? p.textSecondary : p.label, false), matchWidth(5));
+        return panel;
     }
 
     // ---- Live ----------------------------------------------------------------------------------------------

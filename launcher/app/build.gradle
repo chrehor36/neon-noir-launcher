@@ -29,7 +29,7 @@ android {
 
         // NEON: see secrets.properties.example for what each one is.
         ['DISCOGS_USERNAME', 'DISCOGS_TOKEN', 'TMDB_API_KEY', 'HOME_LATITUDE', 'HOME_LONGITUDE', 'TEMPERATURE_UNIT',
-         'SCORES_TEAMS', 'SCORES_GROUPS', 'SCORES_PLAYERS', 'SCORES_RACING', 'PICKS_REGION', 'PICKS_SERVICES', 'SPOTIFY_PLAYLISTS'].each { key ->
+         'SCORES_TEAMS', 'SCORES_PLAYERS', 'PICKS_REGION', 'PICKS_SERVICES', 'SPOTIFY_PLAYLISTS'].each { key ->
             buildConfigField 'String', key, neonSecret(key)
         }
     }

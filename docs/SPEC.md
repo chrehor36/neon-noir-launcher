@@ -21,7 +21,7 @@ so multiply sizes by 1.5.
   On the TCL remote, the gear opens the settings panel; Netflix, Prime Video and YouTube open their apps; Live TV
   (the TV icon) opens TCL's channels; Free TV opens More on its Live section. Tubi, Disney+ and TCLtv+ are TCL's own.
 - **Clock center dot:** the crimson of the top-right glow (#A8131D), in both modes.
-- **"More" link** under the dock. It opens Picks for you, Scores and Live.
+- **"More" link** under the dock. It opens Picks for you, Sports and Live.
 - **Background:** two drifting glows that follow the sky (dawn, day, sunset, night, rain), faint rain streaks
   and scanlines.
 - **Panels:** smoked glass at 0.5 opacity with no live blur, cut corners and a gold hairline edge.
@@ -33,8 +33,15 @@ so multiply sizes by 1.5.
   the title where it has a way in (YouTube, Prime Video, Tubi; Pluto TV's search page; Plex), otherwise the app
   (Peacock). A service that isn't installed opens its Google Play page. Google TV's own search isn't used: it
   belongs to Google's home screen, which is switched off.
-- **Scores:** a card per conference, tournament and race (NFC, SEC, Paris Masters, São Paulo GP).
-- **Live** (below Scores; Down scrolls to it). Replaces Google TV's Live tab, which goes away with Google's
+- **Sports:** one big panel and two small ones beside it, for the teams and players you follow (Bears, Djokovic,
+  Alcaraz). The big one goes to a live game, else a followed player's live match, else the first team in its season,
+  else a player with a match coming up in a big tournament, else whichever other team is in season.
+  - **Big panel:** the next or live game, when it is, and **where to watch**: the app on this TV that carries the
+    network (Fox is "YouTube TV", with "Fox" under it), or "Not on this TV" when that app isn't installed. Below:
+    the last box score with your team's top two players, and the division standings (tennis: sets and the rankings).
+  - **Small panels:** the same game line and where to watch; between games, the next big tournament and the last result.
+  - The networks and apps are listed in `NeonWhere`. It only knows what's installed, not what you subscribe to.
+- **Live** (below Sports; Down scrolls to it). Replaces Google TV's Live tab, which goes away with Google's
   home screen.
   - **Channel cards:** the first 4 channels (antenna first): number, logo, name, what's on and a bar to its end.
     OK tunes the channel in the Live TV app.

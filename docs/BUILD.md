@@ -81,9 +81,8 @@ Every line is optional. A feature without its setting shows a short note saying 
 | --- | --- |
 | `HOME_LATITUDE`, `HOME_LONGITUDE` | Weather on the date line, and sunrise and sunset for the sky glows |
 | `DISCOGS_USERNAME` (+ optional `DISCOGS_TOKEN`) | Tonight and Jazz mode pick from your own records (otherwise a built-in crate of classics) |
-| `SCORES_TEAMS` | The Scores chip, and your teams' games at the top of their conference's card on More; with several teams, whichever is in season is featured |
-| `SCORES_GROUPS`, `SCORES_PLAYERS` | A card per conference on More (e.g. NFC, SEC: the biggest games of the week) and one for the tour's main tournament (Djokovic's match, then the top matches of the day); a followed player's live match also takes the Scores chip |
-| `SCORES_RACING` | An F1 card: the race weekend's sessions, otherwise the next race and the last result; a live race takes the Scores chip |
+| `SCORES_TEAMS` | The Scores chip on Home and the big panel in More's Sports section: the next or live game, where to watch it, the last box score and the division. With several teams, the first one in season leads |
+| `SCORES_PLAYERS` | A panel per tennis player in Sports (e.g. Djokovic, Alcaraz): the next match and where to watch it, else the next big tournament and their last result. A live match takes the big panel and the Scores chip |
 | `TMDB_API_KEY` (+ optional `PICKS_SERVICES`) | Picks for you, from the services you list (otherwise the ones installed) |
 | `SPOTIFY_PLAYLISTS` | Your own Jazz mode playlists (otherwise 11 of Spotify's jazz playlists) |
 

@@ -32,7 +32,7 @@ theme can't, because the reference launcher has no network access and themes onl
 
 Running daily on the TCL as its Home screen: Home (clock, day name, date with weather, Tonight, Continue and
 Scores chips, favorites dock, More), sky glows that follow the time of day, night mode on set times, All apps, Jazz
-mode, More (Picks for you, Scores, Live) and Art Mode. The TCL remote's gear and app buttons are mapped. Weather,
+mode, More (Picks for you, Sports with where to watch, Live) and Art Mode. The TCL remote's gear and app buttons are mapped. Weather,
 Discogs, Scores and Picks need their settings in `secrets.properties` (see `docs/BUILD.md`). Not built yet: Spotify
 playback control (Jazz mode opens Spotify and its playlists instead). App ID: `io.github.chrehor36.neonnoir`.
 
